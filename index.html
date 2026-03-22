@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corrigé – Technologie : Machine à recycler les bouteilles</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --step0: #64748b;
+      --step1: #0ea5e9;
+      --step2: #8b5cf6;
+      --step3: #10b981;
+      --step4: #f59e0b;
+      --step5: #ef4444;
+      --step6: #ec4899;
+      --bonus: #6366f1;
+      --bg-cream: #F8F6F1;
+      --text-dark: #1e293b;
+      --code-bg: #1e293b;
+      --code-text: #e2e8f0;
+      --shadow: 0 4px 15px rgba(0,0,0,0.1);
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Nunito', sans-serif; background: var(--bg-cream); color: var(--text-dark); line-height: 1.6; }
+    .container { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+    /* HEADER */
+    header {
+      text-align: center; margin-bottom: 2.5rem; padding: 2.5rem 2rem;
+      background: linear-gradient(135deg, #fff 0%, #f0ebe3 100%);
+      border-radius: 20px; box-shadow: var(--shadow); position: relative; overflow: hidden;
+    }
+    header::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px;
+      background: linear-gradient(90deg, var(--step1), var(--step2), var(--step3), var(--step4), var(--step5), var(--bonus));
+    }
+    .title-wrapper { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+    .title-badge {
+      font-family: 'Quicksand', sans-serif; font-size: 2rem; font-weight: 800;
+      padding: 0.3rem 0.9rem; border-radius: 8px; color: white;
+      background: linear-gradient(135deg, var(--step3), var(--step1));
+      animation: popIn 0.5s ease-out backwards;
+    }
+    .title-text { font-family: 'Quicksand', sans-serif; font-size: 1.7rem; font-weight: 700; color: var(--text-dark); animation: popIn 0.5s ease-out 0.15s backwards; }
+    @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .subtitle { font-size: 1.05rem; color: #64748b; font-weight: 500; }
+    .parcours-overview { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.2rem; justify-content: center; }
+    .parcours-step { display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; color: white; }
+
+    /* INTRO BOX */
+    .intro-box { background: linear-gradient(135deg, #ffffff, #f8f9fa); border-left: 5px solid var(--step1); border-radius: 12px; padding: 1.8rem; margin-bottom: 2rem; box-shadow: var(--shadow); }
+    .intro-box h2 { font-family: 'Quicksand', sans-serif; font-size: 1.2rem; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem; }
+    .intro-box p { font-size: 0.95rem; color: #444; margin-bottom: 0.7rem; }
+    .intro-box p:last-child { margin-bottom: 0; }
+
+    /* STATS ROW */
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: white; border-radius: 14px; padding: 1.2rem; text-align: center; box-shadow: var(--shadow); border-top: 4px solid var(--step1); }
+    .stat-card.s2 { border-top-color: var(--step2); }
+    .stat-card.s3 { border-top-color: var(--step3); }
+    .stat-card .stat-num { font-family: 'Quicksand', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--step1); }
+    .stat-card.s2 .stat-num { color: var(--step2); }
+    .stat-card.s3 .stat-num { color: var(--step3); }
+    .stat-card p { font-size: 0.78rem; color: #666; margin: 0; margin-top: 0.3rem; }
+
+    /* TILES */
+    .tile { margin-bottom: 1rem; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .tile:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+    .tile-header { padding: 1.2rem 1.5rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between; color: white; font-weight: 700; font-size: 1.05rem; transition: filter 0.2s; }
+    .tile-header:hover { filter: brightness(1.07); }
+    .tile-header .title-group { display: flex; align-items: center; flex: 1; gap: 0.5rem; }
+    .tile-header .step-num { font-family: 'Fira Code', monospace; font-size: 0.75rem; background: rgba(255,255,255,0.25); padding: 0.15rem 0.5rem; border-radius: 10px; }
+    .tile-header .arrow { font-size: 1.1rem; transition: transform 0.3s; }
+    .tile.open .tile-header .arrow { transform: rotate(180deg); }
+    .tile-content { background: white; max-height: 0; overflow: hidden; transition: max-height 0.45s ease; }
+    .tile.open .tile-content { max-height: 10000px; }
+    .tile-content-inner { padding: 1.5rem; }
+
+    .tile-step1 .tile-header { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
+    .tile-step2 .tile-header { background: linear-gradient(135deg, #7c3aed, #8b5cf6); }
+    .tile-step3 .tile-header { background: linear-gradient(135deg, #059669, #10b981); }
+    .tile-step4 .tile-header { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .tile-step5 .tile-header { background: linear-gradient(135deg, #dc2626, #ef4444); }
+    .tile-bonus .tile-header { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+
+    h3 { font-family: 'Quicksand', sans-serif; font-size: 1.1rem; margin-bottom: 0.8rem; color: var(--text-dark); }
+    h4 { font-family: 'Quicksand', sans-serif; font-size: 1rem; margin-bottom: 0.6rem; color: var(--text-dark); }
+    p { margin-bottom: 0.8rem; color: #555; font-size: 0.95rem; }
+
+    /* STEP BOX */
+    .step-box { background: linear-gradient(135deg, #f8f9fa, #fff); border-radius: 12px; padding: 1.4rem; margin: 1rem 0; border-left: 4px solid var(--step1); }
+    .step-box.step2 { border-left-color: var(--step2); }
+    .step-box.step3 { border-left-color: var(--step3); }
+    .step-box.step4 { border-left-color: var(--step4); }
+    .step-box.step5 { border-left-color: var(--step5); }
+
+    .steps-list { margin: 0.8rem 0; display: flex; flex-direction: column; gap: 0.5rem; }
+    .step-item { display: flex; gap: 0.7rem; align-items: flex-start; }
+    .step-num-circle { width: 22px; height: 22px; min-width: 22px; border-radius: 50%; background: var(--step1); color: white; font-size: 0.7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+    .step-item-content { font-size: 0.92rem; color: #444; }
+
+    .plusvalue { background: linear-gradient(135deg, #d1fae5, #a7f3d0); padding: 0.9rem; border-radius: 8px; margin-top: 0.8rem; }
+    .plusvalue h5 { color: #065f46; font-size: 0.85rem; margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.3rem; }
+    .plusvalue p { color: #065f46; font-size: 0.85rem; margin: 0; }
+
+    .warning-box { background: linear-gradient(135deg, #fffbeb, #fff); border: 1px solid #fbbf24; border-radius: 10px; padding: 0.9rem 1rem; margin: 0.8rem 0; display: flex; align-items: flex-start; gap: 0.7rem; }
+    .warning-box .wi { font-size: 1.3rem; flex-shrink: 0; }
+    .warning-box p { margin: 0; font-size: 0.88rem; color: #92400e; }
+
+    .tip-box { background: linear-gradient(135deg, #f5f3ff, #ede9fe); border: 1px solid #a78bfa; border-radius: 10px; padding: 0.9rem 1rem; margin: 0.8rem 0; display: flex; align-items: flex-start; gap: 0.7rem; }
+    .tip-box .ti { font-size: 1.3rem; flex-shrink: 0; }
+    .tip-box p { margin: 0; font-size: 0.88rem; color: #4c1d95; }
+
+    .key-principle { background: linear-gradient(135deg, #1e293b, #334155); color: white; padding: 1.3rem; border-radius: 12px; text-align: center; margin: 1.2rem 0; }
+    .key-principle .pi { font-size: 1.8rem; margin-bottom: 0.4rem; }
+    .key-principle h3 { color: white; font-size: 1rem; margin-bottom: 0.4rem; }
+    .key-principle p { color: rgba(255,255,255,0.88); margin: 0; font-size: 0.9rem; }
+
+    /* TABLEAU */
+    .corr-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.88rem; }
+    .corr-table th { background: linear-gradient(135deg, #1e293b, #334155); color: white; padding: 0.7rem 1rem; text-align: left; font-family: 'Quicksand', sans-serif; }
+    .corr-table td { padding: 0.65rem 1rem; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    .corr-table tr:nth-child(even) td { background: #f8fafc; }
+    .corr-table tr:hover td { background: #f0f9ff; }
+
+    /* RÉSULTAT CALCUL */
+    .calc-result { background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 2px solid #3b82f6; border-radius: 10px; padding: 0.9rem 1.2rem; margin: 0.7rem 0; font-family: 'Fira Code', monospace; font-size: 0.9rem; color: #1d4ed8; }
+    .calc-result .label { font-family: 'Nunito', sans-serif; font-size: 0.8rem; color: #64748b; margin-bottom: 0.2rem; font-style: italic; }
+    .calc-result strong { font-size: 1.05rem; }
+
+    /* BADGE OUI/NON */
+    .badge-oui { display: inline-block; background: #d1fae5; color: #065f46; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 800; border: 1px solid #6ee7b7; }
+    .badge-non { display: inline-block; background: #fee2e2; color: #991b1b; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 800; border: 1px solid #fca5a5; }
+
+    /* FLUX RAPPEL CARDS */
+    .flux-rappel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.2rem; }
+    @media (max-width: 600px) { .flux-rappel-grid { grid-template-columns: 1fr; } }
+    .flux-rappel-card { border-radius: 14px; padding: 1.2rem; box-shadow: var(--shadow); }
+    .info-card { background: linear-gradient(135deg, #f5f3ff, #ede9fe); border: 2px solid #a78bfa; }
+    .energy-card { background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 2px solid #f59e0b; }
+    .flux-rappel-title { font-family: 'Quicksand', sans-serif; font-weight: 800; font-size: 1rem; margin-bottom: 0.5rem; }
+    .info-card .flux-rappel-title { color: #4c1d95; }
+    .energy-card .flux-rappel-title { color: #92400e; }
+    .flux-rappel-desc { font-size: 0.82rem; margin-bottom: 0.7rem; }
+    .info-card .flux-rappel-desc { color: #5b21b6; }
+    .energy-card .flux-rappel-desc { color: #78350f; }
+    .flux-functions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .flux-fn { padding: 0.25rem 0.65rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; color: white; }
+    .fn-info   { background: linear-gradient(135deg, #7c3aed, #8b5cf6); }
+    .fn-energy { background: linear-gradient(135deg, #d97706, #f59e0b); }
+
+
+    .flux-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.88rem; }
+    .flux-table th { background: linear-gradient(135deg, #1e293b, #334155); color: white; padding: 0.7rem; text-align: center; font-family: 'Quicksand', sans-serif; }
+    .flux-table td { padding: 0.7rem; border: 1px solid #e2e8f0; text-align: center; vertical-align: middle; }
+    .flux-table td:first-child { text-align: left; font-weight: 700; padding-left: 1rem; }
+    .flux-table .num-circle { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: 'Fira Code', monospace; font-size: 0.75rem; font-weight: 700; color: white; }
+    .num-info { background: var(--step2); }
+    .num-energy { background: var(--step4); }
+    .check-icon { font-size: 1.2rem; }
+
+    /* PROGRAMME BLOCS */
+    .prog-container { background: #1e293b; border-radius: 14px; padding: 1.2rem; margin: 1rem 0; }
+    .prog-block { background: #f59e0b; border-radius: 8px; padding: 0.5rem 1rem; margin: 0.25rem 0; font-family: 'Fira Code', monospace; font-size: 0.82rem; color: white; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+    .prog-block.start { background: #334155; font-size: 0.9rem; }
+    .prog-block.condition { background: #7c3aed; }
+    .prog-block.wait { background: #64748b; }
+    .prog-block.action { background: #0284c7; }
+    .prog-block.answer { background: #059669; border: 2px solid #34d399; }
+    .prog-block.indent1 { margin-left: 1.5rem; }
+    .prog-block.indent2 { margin-left: 3rem; }
+    .prog-block.indent3 { margin-left: 4.5rem; }
+    .prog-block .answer-badge { background: rgba(255,255,255,0.3); border-radius: 6px; padding: 0.1rem 0.4rem; font-size: 0.7rem; }
+    .prog-label { color: #94a3b8; font-size: 0.72rem; font-family: 'Fira Code', monospace; margin: 0.3rem 0 0 0; }
+
+    /* CYCLE DE VIE */
+    .cycle-container { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: center; margin: 1rem 0; }
+    .cycle-step { background: white; border-radius: 12px; padding: 0.8rem 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-align: center; min-width: 130px; border-top: 3px solid var(--step1); }
+    .cycle-step.cs2 { border-top-color: var(--step2); }
+    .cycle-step.cs3 { border-top-color: var(--step3); }
+    .cycle-step.cs4 { border-top-color: var(--step4); }
+    .cycle-step.cs5 { border-top-color: var(--step5); }
+    .cycle-step .cycle-num { font-family: 'Quicksand', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--step1); }
+    .cycle-step.cs2 .cycle-num { color: var(--step2); }
+    .cycle-step.cs3 .cycle-num { color: var(--step3); }
+    .cycle-step.cs4 .cycle-num { color: var(--step4); }
+    .cycle-step.cs5 .cycle-num { color: var(--step5); }
+    .cycle-step p { font-size: 0.78rem; color: #444; margin: 0; margin-top: 0.2rem; }
+    .cycle-arrow { font-size: 1.4rem; color: #94a3b8; }
+
+    /* SOURCE / FOOTER */
+    .source-ref { background: #f1f5f9; border-radius: 10px; padding: 1rem; margin-top: 1.5rem; font-size: 0.83rem; color: #64748b; line-height: 1.7; }
+    .source-ref a { color: #0ea5e9; text-decoration: none; }
+    footer { text-align: center; padding: 2rem; margin-top: 1rem; }
+    .footer-main { color: #94a3b8; font-size: 0.88rem; margin-bottom: 1rem; }
+    .footer-credit { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.2rem; background: linear-gradient(135deg, #1e293b, #334155); color: #fff; border-radius: 25px; font-size: 0.82rem; font-weight: 600; }
+    .footer-credit .ai-badge { background: linear-gradient(135deg, var(--step1), var(--bonus)); padding: 0.15rem 0.45rem; border-radius: 10px; font-size: 0.68rem; }
+
+    @media (max-width: 600px) {
+      .title-badge { font-size: 1.4rem; }
+      .title-text { font-size: 1.2rem; }
+      .container { padding: 1rem; }
+      .tile-header { padding: 1rem; font-size: 0.95rem; }
+      .tile-content-inner { padding: 1rem; }
+      .cycle-arrow { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="title-wrapper">
+      <span class="title-badge">♻️ CORRIGÉ</span>
+      <span class="title-text">Machine à recycler les bouteilles</span>
+    </div>
+    <p class="subtitle">✨ Technologie · 25 points · 30 minutes · Corrigé détaillé et commenté</p>
+    <div class="parcours-overview">
+      <span class="parcours-step" style="background:var(--step1)">Q1 – Calculs (3 pts)</span>
+      <span class="parcours-step" style="background:var(--step2)">Q2 – Besoin (4 pts)</span>
+      <span class="parcours-step" style="background:var(--step3)">Q3 – Critères (6 pts)</span>
+      <span class="parcours-step" style="background:var(--step4)">Q4 – Flux (3,5 pts)</span>
+      <span class="parcours-step" style="background:var(--step5)">Q5 – Programme (6 pts)</span>
+    </div>
+  </header>
+
+  <!-- INTRO -->
+  <div class="intro-box">
+    <h2>💡 Contexte du sujet</h2>
+    <p>En 2023, plus de <strong>430 millions de tonnes</strong> de plastique ont été produites dans le monde. Seulement <strong>23 % des déchets plastiques</strong> sont recyclés. Une entreprise a mis au point une machine qui trie et broie les bouteilles en plastique pour en faire des paillettes prêtes à être recyclées.</p>
+    <p>Ce corrigé propose les réponses attendues pour chacune des 5 questions, avec justifications et points de vigilance.</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num">430 Mt</div>
+      <p>Plastique produit en 2023</p>
+    </div>
+    <div class="stat-card s2">
+      <div class="stat-num">23 %</div>
+      <p>Seulement recyclés</p>
+    </div>
+    <div class="stat-card s3">
+      <div class="stat-num">&gt; 1M</div>
+      <p>Bouteilles vendues / minute</p>
+    </div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="tile tile-step1">
+    <div class="tile-header" onclick="toggleTile(this)">
+      <div class="title-group">
+        <span>🔢</span>
+        <span class="step-num">Question 1 — 3 pts</span>
+        <span>Calculs sur les bouteilles plastiques</span>
+      </div>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="tile-content">
+      <div class="tile-content-inner">
+        <div class="step-box step1">
+          <h4>📐 Nombre de bouteilles vendues</h4>
+          <p>Base : <strong>1 000 000 bouteilles par minute</strong> (donnée du document)</p>
+          <div class="calc-result">
+            <div class="label">En une heure (60 minutes) :</div>
+            <strong>1 000 000 × 60 = 60 000 000 bouteilles/heure</strong>
+          </div>
+          <div class="calc-result">
+            <div class="label">En une journée (24 heures) :</div>
+            <strong>60 000 000 × 24 = 1 440 000 000 bouteilles/jour</strong>
+          </div>
+          <div class="plusvalue">
+            <h5>✨ Point méthode</h5>
+            <p>Multiplier successivement : × 60 (min → h) puis × 24 (h → jour). Les deux calculs intermédiaires doivent être écrits.</p>
+          </div>
+        </div>
+
+        <div class="step-box step2">
+          <h4>♻️ Bouteilles échappant au recyclage</h4>
+          <p>Si <strong>23 % sont recyclées</strong>, alors <strong>100 % − 23 % = 77 %</strong> ne le sont pas.</p>
+          <div class="calc-result">
+            <div class="label">Calcul :</div>
+            <strong>1 440 000 000 × 0,77 = 1 108 800 000 bouteilles</strong>
+          </div>
+          <div class="calc-result">
+            <div class="label">Exprimé en milliards :</div>
+            <strong>≈ 1,1 milliard de bouteilles par jour</strong>
+          </div>
+          <div class="tip-box">
+            <span class="ti">💬</span>
+            <p><strong>Commentaire attendu (exemple) :</strong> « Chaque jour, plus d'un milliard de bouteilles en plastique ne sont pas recyclées dans le monde, ce qui représente une pollution plastique massive et alarmante. La machine étudiée pourrait limiter modestement ce chiffre : toutes les initiatives allant dans ce sens sont bonnes à prendre. »</p>
+          </div>
+          <div class="plusvalue">
+            <h5>✨ Rappel</h5>
+            <p>1 milliard = 1 000 000 000. Ne pas oublier d'exprimer le commentaire en une phrase complète et cohérente.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="tile tile-step2">
+    <div class="tile-header" onclick="toggleTile(this)">
+      <div class="title-group">
+        <span>🎯</span>
+        <span class="step-num">Question 2 — 4 pts</span>
+        <span>Identifier le besoin · Argumenter · Cycle de vie</span>
+      </div>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="tile-content">
+      <div class="tile-content-inner">
+
+        <div class="step-box step2">
+          <h4>🔍 Identification du besoin (1,5 pt)</h4>
+          <table class="corr-table">
+            <thead>
+              <tr><th>Question</th><th>Réponse attendue</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>À qui rend-elle service ?</td><td>Aux collectivités, entreprises, citoyens — à la société en général</td></tr>
+              <tr><td>Sur quoi agit-elle ?</td><td>Sur les bouteilles en plastique usagées</td></tr>
+              <tr><td>Dans quel but ?</td><td>Trier et broyer les bouteilles pour produire des paillettes recyclables / réduire les déchets plastiques</td></tr>
+            </tbody>
+          </table>
+          <div class="plusvalue">
+            <h5>✨ Méthode BÊTE</h5>
+            <p>Ces 3 questions constituent la méthode classique d'identification du besoin (Bête à cornes simplifiée) : Utilisateur → Produit → But.</p>
+          </div>
+        </div>
+
+        <div class="step-box step3">
+          <h4>✍️ Texte argumentatif (1,5 pt)</h4>
+          <p>Le texte doit obligatoirement contenir : <strong>3 données chiffrées</strong>, l'explication technique de la machine, et <strong>un impact environnemental positif</strong>.</p>
+          <div class="tip-box">
+            <span class="ti">📝</span>
+            <p><em>Exemple de réponse :</em> « En 2023, plus de 430 millions de tonnes de plastique ont été produites dans le monde, et seulement 23 % des déchets sont recyclés. Chaque jour, plus d'1,1 milliard de bouteilles échappent au recyclage. Pour lutter contre ce fléau, notre commune devrait installer cette machine qui trie et broie automatiquement les bouteilles en plastique pour les transformer en paillettes prêtes à être réutilisées. Cette solution permettrait de réduire considérablement la quantité de plastique abandonnée dans la nature et préserver ainsi nos sols et nos rivières. »</p>
+          </div>
+          <div class="warning-box">
+            <span class="wi">⚠️</span>
+            <p>Les 3 critères (données chiffrées, fonctionnement technique, impact environnemental) sont tous obligatoires. L'absence de l'un d'eux entraîne une pénalité.</p>
+          </div>
+        </div>
+
+        <div class="step-box step4">
+          <h4>🔄 Cycle de vie (1 pt)</h4>
+          <p>Numérotation attendue dans le bon ordre :</p>
+          <div class="cycle-container">
+            <div class="cycle-step">
+              <div class="cycle-num">1</div>
+              <p>🏭 Fabrication de la bouteille en plastique</p>
+            </div>
+            <div class="cycle-arrow">→</div>
+            <div class="cycle-step cs2">
+              <div class="cycle-num">2</div>
+              <p>🛒 Vente de la bouteille remplie</p>
+            </div>
+            <div class="cycle-arrow">→</div>
+            <div class="cycle-step cs3">
+              <div class="cycle-num">3</div>
+              <p>🗑️ Collecte des bouteilles usagées</p>
+            </div>
+            <div class="cycle-arrow">→</div>
+            <div class="cycle-step cs4">
+              <div class="cycle-num">4</div>
+              <p>⚙️ Broyage de la bouteille en paillettes</p>
+            </div>
+            <div class="cycle-arrow">→</div>
+            <div class="cycle-step cs5">
+              <div class="cycle-num">5</div>
+              <p>✨ Transformation des paillettes en nouveaux objets</p>
+            </div>
+          </div>
+          <div class="plusvalue">
+            <h5>✨ Notion clé</h5>
+            <p>Le cycle de vie décrit toutes les étapes d'un produit, de sa fabrication à sa réutilisation. La machine intervient à l'étape 4, rendant possible l'étape 5.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="tile tile-step3">
+    <div class="tile-header" onclick="toggleTile(this)">
+      <div class="title-group">
+        <span>📏</span>
+        <span class="step-num">Question 3 — 6 pts</span>
+        <span>Vraisemblance des critères techniques</span>
+      </div>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="tile-content">
+      <div class="tile-content-inner">
+
+        <div class="tip-box">
+          <span class="ti">📋</span>
+          <p><strong>Rappel des exigences (Document 2) :</strong> Exigence 1 — un enfant de moins de 8 ans ne peut pas mettre sa main dans l'ouverture (main ≈ 6–7 cm max). Exigence 2 — l'ouverture permet au maximum le passage d'une bouteille de 2 litres (diamètre ≈ 10–11 cm, hauteur ≈ 30 cm).</p>
+        </div>
+
+        <table class="corr-table">
+          <thead>
+            <tr><th>Critère</th><th>Groupe 1</th><th>Groupe 2</th><th>Groupe 3</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Puissance</strong></td>
+              <td><span class="badge-non">✗ NON — 2 MW</span></td>
+              <td><span class="badge-oui">✓ OUI — 1 500 W</span></td>
+              <td><span class="badge-oui">✓ OUI — 1,5 kW</span></td>
+            </tr>
+            <tr>
+              <td><strong>Diamètre ouverture</strong></td>
+              <td><span class="badge-non">✗ NON — 40 cm</span></td>
+              <td><span class="badge-oui">✓ OUI — 20 cm</span></td>
+              <td><span class="badge-non">✗ NON — 40 cm</span></td>
+            </tr>
+            <tr>
+              <td><strong>Hauteur ouverture</strong></td>
+              <td><span class="badge-oui">✓ OUI — 1,5 m</span></td>
+              <td><span class="badge-oui">✓ OUI — 1,5 m</span></td>
+              <td><span class="badge-non">✗ NON — 1 m</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="step-box step3">
+          <h4>💡 Justifications détaillées</h4>
+          <div class="steps-list">
+            <div class="step-item">
+              <span class="step-num-circle">⚡</span>
+              <div class="step-item-content"><strong>Puissance — Groupe 1 (2 MW) : NON.</strong> 2 MW = 2 000 000 W, c'est la puissance d'une centrale électrique, totalement disproportionné pour un appareil de ce type. <strong>Groupes 2 et 3 (1 500 W / 1,5 kW) : OUI.</strong> 1,5 kW = 1 500 W, valeur cohérente avec un appareil électroménager ou un petit broyeur industriel (aspirateur : 1 200–2 000 W). Note : 1,5 kW et 1 500 W sont identiques.</div>
+            </div>
+            <div class="step-item">
+              <span class="step-num-circle">⭕</span>
+              <div class="step-item-content"><strong>Diamètre — Groupes 1 et 3 (40 cm) : NON.</strong> 40 cm est beaucoup trop grand : un enfant pourrait y passer la tête, violant l'exigence 1. De plus, cela dépasse largement le diamètre d'une bouteille de 2 L (≈ 10 cm), violant aussi l'exigence 2 (ne doit pas dépasser le passage d'une bouteille 2 L). <strong>Groupe 2 (20 cm) : OUI.</strong> Une main d'enfant de moins de 8 ans ne peut pas y entrer, et une bouteille 2 L peut y passer.</div>
+            </div>
+            <div class="step-item">
+              <span class="step-num-circle">↕</span>
+              <div class="step-item-content"><strong>Hauteur — Groupes 1 et 2 (1,5 m) : OUI.</strong> Une hauteur de 1,5 m est cohérente avec une machine accessible debout pour un adulte. <strong>Groupe 3 (1 m) : NON.</strong> 1 m est trop bas : une bouteille de 2 litres mesure environ 30 cm et une personne adulte ne pourrait pas déposer confortablement sa bouteille dans l'ouverture.</div>
+            </div>
+          </div>
+          <div class="plusvalue">
+            <h5>✨ Méthode</h5>
+            <p>Pour chaque critère, il faut confronter la valeur proposée aux deux exigences du document 2. Une valeur peut satisfaire une exigence mais pas l'autre.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="tile tile-step4">
+    <div class="tile-header" onclick="toggleTile(this)">
+      <div class="title-group">
+        <span>⚡</span>
+        <span class="step-num">Question 4 — 3,5 pts</span>
+        <span>Type de flux dans la machine</span>
+      </div>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="tile-content">
+      <div class="tile-content-inner">
+
+        <div class="flux-rappel-grid">
+          <div class="flux-rappel-card info-card">
+            <div class="flux-rappel-title">📶 Flux d'information</div>
+            <p class="flux-rappel-desc">Données, signaux, mesures circulant entre les composants (capteur → carte de commande, écran → utilisateur).</p>
+            <div class="flux-functions">
+              <span class="flux-fn fn-info">🎯 Acquérir</span>
+              <span class="flux-fn fn-info">🧠 Traiter</span>
+              <span class="flux-fn fn-info">📢 Communiquer</span>
+            </div>
+          </div>
+          <div class="flux-rappel-card energy-card">
+            <div class="flux-rappel-title">⚡ Flux d'énergie</div>
+            <p class="flux-rappel-desc">Électricité qui alimente et fait fonctionner les composants de la machine.</p>
+            <div class="flux-functions">
+              <span class="flux-fn fn-energy">🔌 Alimenter</span>
+              <span class="flux-fn fn-energy">🔀 Distribuer</span>
+              <span class="flux-fn fn-energy">⚙️ Convertir</span>
+              <span class="flux-fn fn-energy">🔗 Transmettre</span>
+            </div>
+          </div>
+        </div>
+
+        <table class="flux-table">
+          <thead>
+            <tr>
+              <th>Type de flux</th>
+              <th><span class="num-circle num-info">1</span></th>
+              <th><span class="num-circle num-info">2</span></th>
+              <th><span class="num-circle num-energy">3</span></th>
+              <th><span class="num-circle num-energy">4</span></th>
+              <th><span class="num-circle num-info">5</span></th>
+              <th><span class="num-circle num-energy">6</span></th>
+              <th><span class="num-circle num-energy">7</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>⚡ Flux d'énergie</td>
+              <td></td>
+              <td></td>
+              <td><span class="check-icon">✅</span></td>
+              <td><span class="check-icon">✅</span></td>
+              <td></td>
+              <td><span class="check-icon">✅</span></td>
+              <td><span class="check-icon">✅</span></td>
+            </tr>
+            <tr>
+              <td>📶 Flux d'information</td>
+              <td><span class="check-icon">✅</span></td>
+              <td><span class="check-icon">✅</span></td>
+              <td></td>
+              <td></td>
+              <td><span class="check-icon">✅</span></td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="step-box step4">
+          <h4>🔎 Justification de chaque flux</h4>
+          <div class="steps-list">
+            <div class="step-item">
+              <span class="step-num-circle" style="background:var(--step2)">1</span>
+              <div class="step-item-content"><strong>Flux 1 (Écran → Utilisateur) :</strong> Information affichée à l'écran → flux d'information.</div>
+            </div>
+            <div class="step-item">
+              <span class="step-num-circle" style="background:var(--step2)">2</span>
+              <div class="step-item-content"><strong>Flux 2 (Capteur de transparence → Carte de commande) :</strong> Donnée capteur (valeur de luminosité) → flux d'information.</div>
+            </div>
+            <div class="step-item">
+              <span class="step-num-circle" style="background:var(--step4)">3</span>
+              <div class="step-item-content"><strong>Flux 3 (Énergie → Alimentation) :</strong> Courant électrique entrant → flux d'énergie.</div>
+            </div>
+            <div class="step-item">
+              <span class="step-num-circle" style="background:var(--step4)">4</span>
+              <div class="step-item-content"><strong>Flux 4 (Alimentation → Bloc d'alimentation des moteurs) :</strong> Énergie électrique distribuée → flux d'énergie.</div>
+            </div>
+            <div class="step-item">
+              <span class="step-num-circle" style="background:var(--step2)">5</span>
+              <div class="step-item-content"><strong>Flux 5 (Bloc alim → Carte de commande) :</strong> La carte de commande traite et transmet des données pour piloter les actionneurs → flux d'information.</div>
+            </div>
+            <div class="step-item">
+              <span class="step-num-circle" style="background:var(--step4)">6</span>
+              <div class="step-item-content"><strong>Flux 6 (Bloc alim → Moteur 1) :</strong> Énergie électrique pour le moteur → flux d'énergie.</div>
+            </div>
+            <div class="step-item">
+              <span class="step-num-circle" style="background:var(--step4)">7</span>
+              <div class="step-item-content"><strong>Flux 7 (Bloc alim → Moteur 2) :</strong> Énergie électrique pour le moteur → flux d'énergie.</div>
+            </div>
+          </div>
+          <div class="plusvalue">
+            <h5>✨ Astuce mnémotechnique</h5>
+            <p>Les flux venant de l'extérieur (capteurs, bouteille) ou allant vers l'utilisateur (Écran) sont souvent des flux d'information. Les flux internes entre blocs d'alimentation et moteurs sont presque toujours des flux d'énergie.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="tile tile-step5">
+    <div class="tile-header" onclick="toggleTile(this)">
+      <div class="title-group">
+        <span>💻</span>
+        <span class="step-num">Question 5 — 6 pts</span>
+        <span>Compléter le programme (6 réponses)</span>
+      </div>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="tile-content">
+      <div class="tile-content-inner">
+
+        <div class="tip-box">
+          <span class="ti">📖</span>
+          <p><strong>Données clés du Document 4 :</strong> Tapis fonctionne 3 s. Masse &gt; 50 g → tapis recule. Luminosité &gt; 80 = transparent → trappe à 0°. Luminosité &lt; 80 = couleur → trappe à 30°. Broyeur et tapis s'arrêtent après 5 s.</p>
+        </div>
+
+        <h4 style="margin-bottom:0.5rem; margin-top:0.5rem">✅ Programme complété — cases réponses en vert</h4>
+        <div class="prog-container">
+          <div class="prog-block start">🟩 Début programme</div>
+          <div class="prog-block condition indent1">🔁 répéter indéfiniment</div>
+          <div class="prog-block condition indent2">SI Bouteille présente ALORS</div>
+          <div class="prog-block answer indent3">▶️ <strong>avancer</strong> tapis <span class="answer-badge">✅ Réponse 1</span></div>
+          <div class="prog-block wait indent3">⏱️ attendre 3 secondes</div>
+          <div class="prog-block action indent3">⏹️ arrêter tapis</div>
+          <div class="prog-label indent3">/* La bouteille est sur la balance */</div>
+          <div class="prog-block condition indent3">SI masse &gt; 50 ALORS</div>
+          <div class="prog-block answer indent3" style="margin-left:6rem">◀️ <strong>reculer</strong> tapis <span class="answer-badge">✅ Réponse 2</span></div>
+          <div class="prog-block wait indent3" style="margin-left:6rem">⏱️ attendre 3 secondes</div>
+          <div class="prog-block action indent3" style="margin-left:6rem">⏹️ arrêter tapis</div>
+          <div class="prog-block condition indent3">SINON</div>
+          <div class="prog-block condition indent3" style="margin-left:6rem">SI luminosité &gt; <strong style="background:rgba(255,255,255,0.3);padding:0 6px;border-radius:4px">80</strong> ALORS <span class="answer-badge">✅ Réponse 3</span></div>
+          <div class="prog-block answer indent3" style="margin-left:9rem">orienter trappe <strong>0°</strong> <span class="answer-badge">✅ Réponse 4</span></div>
+          <div class="prog-block condition indent3" style="margin-left:6rem">SINON</div>
+          <div class="prog-block answer indent3" style="margin-left:9rem">orienter trappe <strong>30°</strong> <span class="answer-badge">✅ Réponse 5</span></div>
+          <div class="prog-block action indent3" style="margin-left:6rem">⚙️ activer broyeur</div>
+          <div class="prog-block action indent3" style="margin-left:6rem">▶️ avancer tapis</div>
+          <div class="prog-block wait indent3" style="margin-left:6rem">⏱️ attendre 5 secondes</div>
+          <div class="prog-block action indent3" style="margin-left:6rem">⏹️ arrêter broyeur</div>
+          <div class="prog-block answer indent3" style="margin-left:6rem">⏹️ <strong>arrêter</strong> tapis <span class="answer-badge">✅ Réponse 6</span></div>
+        </div>
+
+        <div class="step-box step5" style="margin-top:1rem">
+          <h4>📋 Récapitulatif des 6 réponses</h4>
+          <table class="corr-table">
+            <thead>
+              <tr><th>#</th><th>Case à compléter</th><th>Réponse</th><th>Justification</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>« ___ tapis » (après bouteille présente)</td><td><strong>avancer</strong></td><td>La bouteille doit avancer vers la balance</td></tr>
+              <tr><td>2</td><td>« ___ tapis » (si masse &gt; 50 g)</td><td><strong>reculer</strong></td><td>La bouteille trop lourde est renvoyée à son propriétaire</td></tr>
+              <tr><td>3</td><td>« luminosité &gt; ___ »</td><td><strong>80</strong></td><td>Seuil de transparence indiqué dans le document 4</td></tr>
+              <tr><td>4</td><td>« orienter trappe ___ » (si luminosité &gt; 80)</td><td><strong>0°</strong></td><td>Plastique transparent → compartiment 0°</td></tr>
+              <tr><td>5</td><td>« orienter trappe ___ » (sinon)</td><td><strong>30°</strong></td><td>Plastique de couleur → compartiment 30°</td></tr>
+              <tr><td>6</td><td>« ___ tapis » (après arrêter broyeur)</td><td><strong>arrêter</strong></td><td>Fin du cycle de broyage : tout s'arrête</td></tr>
+            </tbody>
+          </table>
+          <div class="warning-box">
+            <span class="wi">⚠️</span>
+            <p>Le tapis <strong>avance</strong> une 2ᵉ fois lors du broyage (pour entraîner la bouteille) : cette case n'est pas à compléter car elle est déjà présente dans le programme. Ne pas confondre avec la case finale « arrêter tapis ».</p>
+          </div>
+          <div class="plusvalue">
+            <h5>✨ Logique du programme</h5>
+            <p>Le programme suit une structure conditionnelle en cascade : présence → pesée → transparence → orientation → broyage. Chaque décision est prise à partir d'une valeur lue par un capteur.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- BONUS -->
+  <div class="tile tile-bonus">
+    <div class="tile-header" onclick="toggleTile(this)">
+      <div class="title-group">
+        <span>🌟</span>
+        <span class="step-num">Bonus</span>
+        <span>Barème indicatif et conseils de révision</span>
+      </div>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="tile-content">
+      <div class="tile-content-inner">
+        <table class="corr-table">
+          <thead><tr><th>Question</th><th>Compétences évaluées</th><th>Points</th></tr></thead>
+          <tbody>
+            <tr><td>Q1 – Calculs</td><td>Raisonner, calculer, communiquer en mathématiques</td><td>3 pts</td></tr>
+            <tr><td>Q2 – Besoin + Argumentation + Cycle de vie</td><td>Identifier le besoin, s'exprimer, situer dans le cycle de vie</td><td>4 pts</td></tr>
+            <tr><td>Q3 – Critères techniques</td><td>Analyser des données, justifier des choix techniques</td><td>6 pts</td></tr>
+            <tr><td>Q4 – Flux</td><td>Lire un diagramme de blocs, identifier les flux</td><td>3,5 pts</td></tr>
+            <tr><td>Q5 – Programme</td><td>Lire et compléter un algorithme</td><td>6 pts</td></tr>
+            <tr><td><strong>Total</strong></td><td></td><td><strong>25 pts / 30 min</strong></td></tr>
+          </tbody>
+        </table>
+        <div class="key-principle">
+          <div class="pi">🔑</div>
+          <h3>Clé de réussite</h3>
+          <p>Toujours s'appuyer sur les documents fournis. Ne jamais inventer une valeur : chaque réponse technique doit être justifiée par une exigence, un seuil ou une donnée du sujet.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <footer>
+    <p class="footer-main">Corrigé pédagogique — Technologie 3ᵉ — Machine à recycler les bouteilles plastiques</p>
+    <div class="footer-credit">
+      <span class="ai-badge">✨ Créé avec une IA générative</span>
+    </div>
+  </footer>
+
+</div>
+<script>
+  function toggleTile(header) {
+    const tile = header.parentElement;
+    tile.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
